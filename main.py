@@ -22,6 +22,23 @@ def validate(text: str) -> str:
     return text
 
 
+def output_path() -> str:
+    """Resolve where entry.txt goes.
+
+    ENTRY_OUT wins when set (exact file path). Otherwise a
+    MAKEFUN_OUTPUT_DIR directory, when provided by the harness, gets
+    entry.txt inside it. With neither set, the default is unchanged:
+    /output/entry.txt.
+    """
+    entry_out = os.environ.get("ENTRY_OUT")
+    if entry_out:
+        return entry_out
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        return os.path.join(output_dir, "entry.txt")
+    return "/output/entry.txt"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     line = validate(LINE)
@@ -31,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
         return 0
 
-    out_path = os.environ.get("ENTRY_OUT", "/output/entry.txt")
+    out_path = output_path()
     parent = os.path.dirname(os.path.abspath(out_path))
     os.makedirs(parent, exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as handle:
